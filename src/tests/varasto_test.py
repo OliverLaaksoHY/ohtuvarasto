@@ -17,6 +17,10 @@ class TestVarasto(unittest.TestCase):
     def test_negatiivinen_saldo(self):
         self.assertAlmostEqual(self.negatiivinenVarasto.saldo, 0)
 
+    def test_negatiivinen_tilavuus_rajoittaa_saldon(self):
+        varasto = Varasto(-10, 5)
+
+        self.assertAlmostEqual(varasto.saldo, 0)
 
     def test_taynnaVarasto(self):
         self.assertAlmostEqual(self.taynnaVarasto.saldo, 10)

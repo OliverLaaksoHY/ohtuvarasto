@@ -1,6 +1,8 @@
 import math
+import os
+import secrets
 
-from flask import Flask, redirect, render_template, request, url_for
+from flask import Flask, flash, redirect, render_template, request, url_for
 
 from varasto_rekisteri import VarastoRekisteri
 
@@ -45,10 +47,11 @@ def _rekisteroi_perusreitit(sovellus, rekisteri):
                 rekisteri, "Tilavuuden pitää olla positiivinen luku."
             )
         rekisteri.luo_varasto(nimi, tilavuus)
+        flash("Varasto luotu.")
         return redirect(url_for("nayta_varastot"))
 
 
-def _rekisteroi_tapahtumareitit(sovellus, rekisteri):
+def _rekisteroi_saldomuutokset(sovellus, rekisteri):
     @sovellus.post("/varastot/<int:varasto_id>/lisaa")
     def lisaa_varastoon(varasto_id):
         maara = _parse_number(request.form.get("maara"))
@@ -58,6 +61,7 @@ def _rekisteroi_tapahtumareitit(sovellus, rekisteri):
             )
         if not rekisteri.lisaa_varastoon(varasto_id, maara):
             return _nayta_virhe(rekisteri, "Varastoa ei löytynyt.", 404)
+        flash("Tavaraa lisätty varastoon.")
         return redirect(url_for("nayta_varastot"))
 
     @sovellus.post("/varastot/<int:varasto_id>/ota")
@@ -69,14 +73,29 @@ def _rekisteroi_tapahtumareitit(sovellus, rekisteri):
             )
         if rekisteri.ota_varastosta(varasto_id, maara) is None:
             return _nayta_virhe(rekisteri, "Varastoa ei löytynyt.", 404)
+        flash("Tavaraa otettu varastosta.")
         return redirect(url_for("nayta_varastot"))
 
 
-def create_app():
+def _rekisteroi_poisto(sovellus, rekisteri):
+    @sovellus.post("/varastot/<int:varasto_id>/poista")
+    def poista_varasto(varasto_id):
+        if not rekisteri.poista_varasto(varasto_id):
+            return _nayta_virhe(rekisteri, "Varastoa ei löytynyt.", 404)
+        flash("Varasto poistettu.")
+        return redirect(url_for("nayta_varastot"))
+
+
+def create_app(tietotiedosto=None):
     sovellus = Flask(__name__)
-    rekisteri = VarastoRekisteri()
+    salaisuus = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+    sovellus.config["SECRET_KEY"] = salaisuus
+    if tietotiedosto is None:
+        tietotiedosto = "varastot.json"
+    rekisteri = VarastoRekisteri(tietotiedosto)
     _rekisteroi_perusreitit(sovellus, rekisteri)
-    _rekisteroi_tapahtumareitit(sovellus, rekisteri)
+    _rekisteroi_saldomuutokset(sovellus, rekisteri)
+    _rekisteroi_poisto(sovellus, rekisteri)
     return sovellus
 
 
