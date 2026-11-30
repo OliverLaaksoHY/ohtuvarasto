@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Varastot</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; }
+    h1 { margin-bottom: 1rem; }
+    section { margin-bottom: 2rem; }
+    .rivi { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+    label { display: flex; flex-direction: column; gap: 0.25rem; }
+    input { padding: 0.4rem; }
+    button { padding: 0.45rem 0.8rem; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 0.5rem; text-align: left; }
+    .virhe { color: #a00; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Varastot</h1>
+    {% if virhe %}<p class="virhe" role="alert">{{ virhe }}</p>{% endif %}
+
+    <section>
+      <h2>Luo varasto</h2>
+      <form class="rivi" method="post" action="{{ url_for('luo_varasto') }}">
+        <label>
+          Nimi
+          <input name="nimi" required>
+        </label>
+        <label>
+          Tilavuus
+          <input name="tilavuus" type="number" min="0.01" step="any" required>
+        </label>
+        <button type="submit">Luo varasto</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Varastot</h2>
+      {% if varastot %}
+      <table>
+        <thead>
+          <tr>
+            <th>Nimi</th>
+            <th>Tilavuus</th>
+            <th>Saldo</th>
+            <th>Vapaa tila</th>
+            <th>Lisää tavaraa</th>
+            <th>Ota tavaraa</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for varasto in varastot %}
+          <tr>
+            <td>{{ varasto.nimi }}</td>
+            <td>{{ varasto.tilavuus }}</td>
+            <td>{{ varasto.saldo }}</td>
+            <td>{{ varasto.vapaa_tila }}</td>
+            <td>
+              <form class="rivi" method="post" action="{{ url_for('lisaa_varastoon', varasto_id=varasto.id) }}">
+                <input name="maara" type="number" min="0.01" step="any" required aria-label="Lisättävä määrä: {{ varasto.nimi }}">
+                <button type="submit">Lisää</button>
+              </form>
+            </td>
+            <td>
+              <form class="rivi" method="post" action="{{ url_for('ota_varastosta', varasto_id=varasto.id) }}">
+                <input name="maara" type="number" min="0.01" step="any" required aria-label="Otettava määrä: {{ varasto.nimi }}">
+                <button type="submit">Ota</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p>Ei varastoja.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
