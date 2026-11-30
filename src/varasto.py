@@ -4,10 +4,10 @@ class Varasto:
 
         if alku_saldo < 0.0:
             self.saldo = 0.0
-        elif alku_saldo <= tilavuus:
+        elif alku_saldo <= self.tilavuus:
             self.saldo = alku_saldo
         else:
-            self.saldo = tilavuus
+            self.saldo = self.tilavuus
 
     def paljonko_mahtuu(self):
         return self.tilavuus - self.saldo
